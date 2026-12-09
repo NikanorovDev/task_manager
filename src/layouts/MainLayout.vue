@@ -11,6 +11,18 @@
           </router-link>
         </q-toolbar-title>
 
+        <!-- Кнопка переключения темы -->
+        <q-btn
+          flat
+          round
+          :icon="$q.dark.isActive ? 'brightness_5' : 'brightness_4'"
+          @click="$q.dark.toggle()"
+        >
+          <q-tooltip>
+            {{ $q.dark.isActive ? "Светлая тема" : "Тёмная тема" }}
+          </q-tooltip>
+        </q-btn>
+
         <q-btn flat round icon="person">
           <q-menu>
             <q-list style="min-width: 180px">

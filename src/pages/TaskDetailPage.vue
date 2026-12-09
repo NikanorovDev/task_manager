@@ -16,34 +16,56 @@
             {{ priorityLabel(task.priority) }}
           </q-chip>
         </div>
-        <div class="text-grey-7">{{ task.description || "—" }}</div>
       </q-card-section>
+
+      <!-- Вкладки (q-tabs) -->
+      <q-tabs
+        v-model="tab"
+        dense
+        class="text-grey"
+        active-color="primary"
+        indicator-color="primary"
+        align="justify"
+        narrow-indicator
+      >
+        <q-tab name="info" label="Информация" icon="info" />
+        <q-tab name="description" label="Описание" icon="description" />
+      </q-tabs>
 
       <q-separator />
 
-      <q-card-section>
-        <div class="row q-gutter-md">
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="text-caption text-grey-7">Статус</div>
-            <q-badge
-              :color="statusColor(task.status)"
-              :label="statusLabel(task.status)"
-            />
+      <!-- Панели вкладок (q-tab-panels) -->
+      <q-tab-panels v-model="tab" animated>
+        <q-tab-panel name="info">
+          <div class="row q-gutter-md">
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="text-caption text-grey-7">Статус</div>
+              <q-badge
+                :color="statusColor(task.status)"
+                :label="statusLabel(task.status)"
+              />
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="text-caption text-grey-7">Исполнитель</div>
+              <div>{{ employeeName(task.assignee) }}</div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="text-caption text-grey-7">Срок</div>
+              <div>{{ task.dueDate || "—" }}</div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="text-caption text-grey-7">Категория</div>
+              <div>{{ task.category || "—" }}</div>
+            </div>
           </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="text-caption text-grey-7">Исполнитель</div>
-            <div>{{ employeeName(task.assignee) }}</div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="text-caption text-grey-7">Срок</div>
-            <div>{{ task.dueDate || "—" }}</div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="text-caption text-grey-7">Категория</div>
-            <div>{{ task.category || "—" }}</div>
-          </div>
-        </div>
-      </q-card-section>
+        </q-tab-panel>
+
+        <q-tab-panel name="description">
+          <p class="text-body1" style="white-space: pre-wrap">
+            {{ task.description || "Описание отсутствует." }}
+          </p>
+        </q-tab-panel>
+      </q-tab-panels>
 
       <q-separator />
 
@@ -67,7 +89,7 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { ref, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQuasar } from "quasar";
 import { useTasksStore } from "../stores/tasks-store";
@@ -76,6 +98,8 @@ const route = useRoute();
 const router = useRouter();
 const $q = useQuasar();
 const store = useTasksStore();
+
+const tab = ref("info"); // Активная вкладка по умолчанию
 
 const task = computed(() =>
   store.tasks.find((t) => t.id === Number(route.params.id)),
