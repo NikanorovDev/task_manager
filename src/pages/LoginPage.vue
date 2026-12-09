@@ -1,5 +1,4 @@
 <template>
-  <!-- Тёмный градиентный фон для страницы входа -->
   <div class="login-bg flex flex-center" style="width: 100vw; height: 100vh">
     <q-card class="q-pa-md login-card" style="width: 380px; max-width: 90vw">
       <q-card-section class="text-center">
@@ -81,12 +80,10 @@ const onSubmit = async () => {
 </script>
 
 <style scoped>
-/* Тёмный градиент, который отлично смотрится всегда */
 .login-bg {
   background: linear-gradient(135deg, #1e1e2f 0%, #2a2a40 100%);
 }
 
-/* Адаптация карточки под тёмный фон */
 .login-card {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }

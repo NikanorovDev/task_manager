@@ -18,7 +18,6 @@
         </div>
       </q-card-section>
 
-      <!-- Вкладки (q-tabs) -->
       <q-tabs
         v-model="tab"
         dense
@@ -34,7 +33,6 @@
 
       <q-separator />
 
-      <!-- Панели вкладок (q-tab-panels) -->
       <q-tab-panels v-model="tab" animated>
         <q-tab-panel name="info">
           <div class="row q-gutter-md">
@@ -99,7 +97,7 @@ const router = useRouter();
 const $q = useQuasar();
 const store = useTasksStore();
 
-const tab = ref("info"); // Активная вкладка по умолчанию
+const tab = ref("info");
 
 const task = computed(() =>
   store.tasks.find((t) => t.id === Number(route.params.id)),

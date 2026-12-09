@@ -11,7 +11,6 @@
           </router-link>
         </q-toolbar-title>
 
-        <!-- Кнопка переключения темы -->
         <q-btn
           flat
           round

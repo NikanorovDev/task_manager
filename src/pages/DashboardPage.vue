@@ -4,7 +4,7 @@
       <div class="col">
         <div class="text-h4 text-weight-bold">Привет, {{ auth.userName }}!</div>
         <div class="text-subtitle1 text-grey-7">
-          Вот сводка по твоим задачам на сегодня.
+          Сводка по твоим задачам на сегодня.
         </div>
       </div>
       <div class="col-auto">
