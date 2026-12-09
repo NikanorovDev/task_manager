@@ -1,60 +1,102 @@
 <template>
   <q-page padding>
+    <!-- Шапка страницы -->
     <div class="row items-center q-mb-md">
       <div class="col">
-        <div class="text-h5">Задачи</div>
-        <div class="text-grey-7">Всего: {{ store.filteredTasks.length }}</div>
+        <div class="text-h5 text-weight-bold">Задачи</div>
+        <div class="text-grey-7">
+          Всего: {{ store.filteredTasks.length }} из {{ store.tasks.length }}
+        </div>
       </div>
       <div class="col-auto">
         <q-btn
           color="primary"
           label="Новая задача"
           icon="add"
-          @click="dialogOpen = true"
+          @click="openCreate"
         />
       </div>
     </div>
 
+    <!-- Блок фильтров с чипсами -->
     <q-card flat bordered class="q-mb-md">
       <q-card-section>
-        <div class="row q-gutter-md">
-          <div class="col-12 col-sm-6 col-md-4">
+        <!-- Поиск и кнопка сброса -->
+        <div class="row q-gutter-md items-center q-mb-md">
+          <div class="col-12 col-md-6">
             <q-input
               v-model="store.filters.search"
               outlined
               dense
-              label="Поиск"
+              label="Поиск по названию..."
               clearable
+            >
+              <template #prepend><q-icon name="search" /></template>
+            </q-input>
+          </div>
+
+          <div class="col-auto">
+            <q-btn
+              flat
+              color="grey-7"
+              label="Сбросить фильтры"
+              icon="refresh"
+              @click="store.resetFilters"
             />
           </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <q-select
-              v-model="store.filters.status"
-              outlined
-              dense
-              label="Статус"
-              clearable
-              :options="statusOptions"
-              emit-value
-              map-options
-            />
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <q-select
-              v-model="store.filters.priority"
-              outlined
-              dense
-              label="Приоритет"
-              clearable
-              :options="priorityOptions"
-              emit-value
-              map-options
-            />
-          </div>
+        </div>
+
+        <!-- Фильтры-чипсы по статусу -->
+        <div class="row q-gutter-sm items-center">
+          <div class="text-subtitle2 text-grey-7 q-mr-sm">Статус:</div>
+
+          <q-chip
+            :color="store.filters.status === '' ? 'primary' : 'grey-3'"
+            :text-color="store.filters.status === '' ? 'white' : 'black'"
+            clickable
+            @click="store.filters.status = ''"
+          >
+            Все
+          </q-chip>
+
+          <q-chip
+            :color="store.filters.status === 'open' ? 'info' : 'grey-3'"
+            :text-color="store.filters.status === 'open' ? 'white' : 'black'"
+            icon="radio_button_unchecked"
+            clickable
+            @click="store.filters.status = 'open'"
+          >
+            Открытые
+          </q-chip>
+
+          <q-chip
+            :color="
+              store.filters.status === 'in_progress' ? 'warning' : 'grey-3'
+            "
+            :text-color="
+              store.filters.status === 'in_progress' ? 'white' : 'black'
+            "
+            icon="build"
+            clickable
+            @click="store.filters.status = 'in_progress'"
+          >
+            В работе
+          </q-chip>
+
+          <q-chip
+            :color="store.filters.status === 'done' ? 'positive' : 'grey-3'"
+            :text-color="store.filters.status === 'done' ? 'white' : 'black'"
+            icon="check_circle"
+            clickable
+            @click="store.filters.status = 'done'"
+          >
+            Выполненные
+          </q-chip>
         </div>
       </q-card-section>
     </q-card>
 
+    <!-- Таблица задач -->
     <q-table
       :rows="store.filteredTasks"
       :columns="columns"
@@ -64,6 +106,7 @@
       flat
       bordered
     >
+      <!-- Кастомная ячейка: Приоритет -->
       <template #body-cell-priority="props">
         <q-td :props="props">
           <q-chip
@@ -77,6 +120,7 @@
         </q-td>
       </template>
 
+      <!-- Кастомная ячейка: Статус -->
       <template #body-cell-status="props">
         <q-td :props="props">
           <q-badge
@@ -86,12 +130,26 @@
         </q-td>
       </template>
 
+      <!-- Кастомная ячейка: Исполнитель -->
       <template #body-cell-assignee="props">
-        <q-td :props="props">{{ employeeName(props.row.assignee) }}</q-td>
+        <q-td :props="props">
+          {{ employeeName(props.row.assignee) }}
+        </q-td>
       </template>
 
+      <!-- Кастомная ячейка: Действия -->
       <template #body-cell-actions="props">
         <q-td :props="props">
+          <q-btn
+            flat
+            dense
+            round
+            icon="visibility"
+            color="primary"
+            @click="openDetail(props.row)"
+          >
+            <q-tooltip>Открыть</q-tooltip>
+          </q-btn>
           <q-btn
             flat
             dense
@@ -99,15 +157,20 @@
             icon="delete"
             color="negative"
             @click="confirmDelete(props.row)"
-          />
+          >
+            <q-tooltip>Удалить</q-tooltip>
+          </q-btn>
         </q-td>
       </template>
 
+      <!-- Адаптивное отображение: карточки на мобильном -->
       <template #item="props">
         <div class="q-pa-xs col-12">
           <q-card flat bordered class="q-mb-sm">
             <q-card-section>
-              <div class="text-subtitle1">{{ props.row.title }}</div>
+              <div class="text-subtitle1 text-weight-medium">
+                {{ props.row.title }}
+              </div>
               <div class="text-caption text-grey-7">
                 {{ props.row.description }}
               </div>
@@ -129,13 +192,30 @@
                 employeeName(props.row.assignee)
               }}</span>
             </q-card-section>
+            <q-card-actions align="right">
+              <q-btn
+                flat
+                dense
+                color="primary"
+                label="Открыть"
+                @click="openDetail(props.row)"
+              />
+              <q-btn
+                flat
+                dense
+                color="negative"
+                label="Удалить"
+                @click="confirmDelete(props.row)"
+              />
+            </q-card-actions>
           </q-card>
         </div>
       </template>
     </q-table>
 
+    <!-- Диалог создания задачи -->
     <q-dialog v-model="dialogOpen" persistent>
-      <q-card style="min-width: 500px">
+      <q-card style="min-width: 500px; max-width: 600px">
         <q-card-section>
           <div class="text-h6">Новая задача</div>
         </q-card-section>
@@ -148,6 +228,7 @@
               outlined
               :rules="[(v) => !!v || 'Обязательное поле']"
             />
+
             <q-input
               v-model="form.description"
               label="Описание"
@@ -155,6 +236,7 @@
               outlined
               rows="3"
             />
+
             <q-select
               v-model="form.assignee"
               label="Исполнитель *"
@@ -164,24 +246,32 @@
               :options="employeeOptions"
               :rules="[(v) => !!v || 'Обязательное поле']"
             />
-            <q-select
-              v-model="form.priority"
-              label="Приоритет *"
-              outlined
-              emit-value
-              map-options
-              :options="priorityOptions"
-              :rules="[(v) => !!v || 'Обязательное поле']"
-            />
-            <q-select
-              v-model="form.status"
-              label="Статус *"
-              outlined
-              emit-value
-              map-options
-              :options="statusOptions"
-              :rules="[(v) => !!v || 'Обязательное поле']"
-            />
+
+            <div class="row q-gutter-md">
+              <div class="col-12 col-sm-6">
+                <q-select
+                  v-model="form.priority"
+                  label="Приоритет *"
+                  outlined
+                  emit-value
+                  map-options
+                  :options="priorityOptions"
+                  :rules="[(v) => !!v || 'Обязательное поле']"
+                />
+              </div>
+              <div class="col-12 col-sm-6">
+                <q-select
+                  v-model="form.status"
+                  label="Статус *"
+                  outlined
+                  emit-value
+                  map-options
+                  :options="statusOptions"
+                  :rules="[(v) => !!v || 'Обязательное поле']"
+                />
+              </div>
+            </div>
+
             <q-input
               v-model="form.dueDate"
               label="Срок выполнения *"
@@ -209,6 +299,7 @@
                 </q-icon>
               </template>
             </q-input>
+
             <q-option-group
               v-model="form.category"
               name="category"
@@ -218,7 +309,7 @@
               :rules="[(v) => !!v || 'Выберите категорию']"
             />
 
-            <div class="row q-gutter-sm justify-end">
+            <div class="row q-gutter-sm justify-end q-mt-md">
               <q-btn flat label="Отмена" color="grey-7" v-close-popup />
               <q-btn type="submit" label="Создать" color="primary" />
             </div>
@@ -231,14 +322,18 @@
 
 <script setup>
 import { ref, reactive, computed } from "vue";
+import { useRouter } from "vue-router";
 import { useQuasar } from "quasar";
 import { useTasksStore } from "../stores/tasks-store";
 
+const router = useRouter();
 const $q = useQuasar();
 const store = useTasksStore();
 
+// Состояние диалога
 const dialogOpen = ref(false);
 
+// Форма создания задачи
 const form = reactive({
   title: "",
   description: "",
@@ -249,6 +344,7 @@ const form = reactive({
   category: "",
 });
 
+// Опции для селектов
 const employeeOptions = computed(() =>
   store.employees.map((e) => ({ label: e.name, value: e.id })),
 );
@@ -276,6 +372,7 @@ const categoryOptions = [
   { label: "Документация", value: "docs" },
 ];
 
+// Колонки таблицы
 const columns = [
   {
     name: "title",
@@ -315,6 +412,7 @@ const columns = [
   { name: "actions", label: "", field: "actions", align: "center" },
 ];
 
+// Маппинги для отображения
 const priorityMap = {
   low: "Низкий",
   medium: "Средний",
@@ -348,9 +446,8 @@ const statusColor = (s) => statusColorMap[s] || "grey";
 const employeeName = (id) =>
   store.employees.find((e) => e.id === id)?.name || "—";
 
-const submit = () => {
-  store.createTask({ ...form });
-  dialogOpen.value = false;
+// Открыть диалог создания
+const openCreate = () => {
   Object.assign(form, {
     title: "",
     description: "",
@@ -360,6 +457,18 @@ const submit = () => {
     dueDate: "",
     category: "",
   });
+  dialogOpen.value = true;
+};
+
+// Открыть детали задачи
+const openDetail = (task) => {
+  router.push({ name: "task-detail", params: { id: task.id } });
+};
+
+// Отправка формы
+const submit = () => {
+  store.createTask({ ...form });
+  dialogOpen.value = false;
   $q.notify({ type: "positive", message: "Задача создана", position: "top" });
 };
 
