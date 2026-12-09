@@ -1,42 +1,30 @@
-import { defineRouter } from '#q-app'
-import { routes, handleHotUpdate } from 'vue-router/auto-routes'
-import {
-  createMemoryHistory,
-  createRouter,
-  createWebHashHistory,
-  createWebHistory
-} from 'vue-router'
+import { route } from "quasar/wrappers";
+import { createRouter, createWebHistory } from "vue-router";
+import routes from "./routes";
 
-/*
- * If not building with SSR mode, you can
- * directly export the Router instantiation;
- *
- * The function below can be async too; either use
- * async/await or return a Promise which resolves
- * with the Router instance.
- */
-
-export default defineRouter((/* { store, ssrContext } */) => {
-  const createHistory = import.meta.env.QUASAR_SERVER
-    ? createMemoryHistory
-    : import.meta.env.QUASAR_VUE_ROUTER_MODE === 'history'
-      ? createWebHistory
-      : createWebHashHistory
-
+export default route(function () {
   const Router = createRouter({
     scrollBehavior: () => ({ left: 0, top: 0 }),
     routes,
+    history: createWebHistory("/"),
+  });
 
-    // Leave this as is and make changes in quasar.conf.js instead!
-    // quasar.conf.js -> build -> vueRouterMode
-    // quasar.conf.js -> build -> publicPath
-    history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE)
-  })
+  Router.beforeEach((to, from, next) => {
+    import("../stores/auth-store").then(({ useAuthStore }) => {
+      const auth = useAuthStore();
+      auth.restore();
 
-  // enable HMR for it
-  if (import.meta.hot) {
-    handleHotUpdate(Router)
-  }
+      const requiresAuth = to.matched.some((r) => r.meta.requiresAuth);
 
-  return Router
-})
+      if (requiresAuth && !auth.isAuthenticated) {
+        next({ name: "login", query: { redirect: to.fullPath } });
+      } else if (to.name === "login" && auth.isAuthenticated) {
+        next({ name: "dashboard" });
+      } else {
+        next();
+      }
+    });
+  });
+
+  return Router;
+});

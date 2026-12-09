@@ -1,4 +1,4 @@
-<template>
+<!-- <template>
   <q-page class="flex flex-center">
     <div class="column items-center">
       <img
@@ -20,4 +20,4 @@
 
 <script setup>
 //
-</script>
+</script> -->

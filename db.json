@@ -1,0 +1,69 @@
+{
+  "users": [
+    { "id": 1, "login": "admin", "password": "admin", "name": "Администратор" },
+    { "id": 2, "login": "user", "password": "user", "name": "Пользователь" }
+  ],
+  "employees": [
+    { "id": 1, "name": "Иван Петров" },
+    { "id": 2, "name": "Мария Сидорова" },
+    { "id": 3, "name": "Алексей Смирнов" },
+    { "id": 4, "name": "Ольга Иванова" }
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Настроить CI/CD",
+      "description": "Подключить автоматические тесты и деплой на staging.",
+      "assignee": 1,
+      "priority": "high",
+      "status": "in_progress",
+      "dueDate": "2026-12-20",
+      "category": "devops",
+      "createdAt": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "title": "Рефакторинг модуля авторизации",
+      "description": "Вынести логику в composable, покрыть тестами.",
+      "assignee": 2,
+      "priority": "medium",
+      "status": "open",
+      "dueDate": "2026-12-25",
+      "category": "backend",
+      "createdAt": "2026-12-02T12:30:00Z"
+    },
+    {
+      "id": 3,
+      "title": "Дизайн главной страницы",
+      "description": "Согласовать макет с заказчиком.",
+      "assignee": 3,
+      "priority": "low",
+      "status": "done",
+      "dueDate": "2026-12-05",
+      "category": "design",
+      "createdAt": "2026-11-28T09:15:00Z"
+    },
+    {
+      "id": 4,
+      "title": "Критический баг в корзине",
+      "description": "При добавлении товара не обновляется счётчик.",
+      "assignee": 4,
+      "priority": "critical",
+      "status": "open",
+      "dueDate": "2026-12-10",
+      "category": "bug",
+      "createdAt": "2026-12-08T08:00:00Z"
+    },
+    {
+      "id": 5,
+      "title": "Обновить документацию API",
+      "description": "Описать новые эндпоинты задач.",
+      "assignee": 2,
+      "priority": "low",
+      "status": "open",
+      "dueDate": "2026-12-30",
+      "category": "docs",
+      "createdAt": "2026-12-03T14:00:00Z"
+    }
+  ]
+}
