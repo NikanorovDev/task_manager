@@ -92,9 +92,20 @@ export const useTasksStore = defineStore("tasks", () => {
     }
   }
 
+  function updateTaskPriority(id, newPriority) {
+  const idx = tasks.value.findIndex(t => t.id === id)
+  if (idx !== -1) {
+    tasks.value[idx].priority = newPriority
+  }
+}
+
   function deleteTask(id) {
     tasks.value = tasks.value.filter((t) => t.id !== id);
   }
+
+  function deleteTasks(ids) {
+  tasks.value = tasks.value.filter(t => !ids.includes(t.id))
+}
 
   function resetFilters() {
     filters.value = { search: "", status: "", priority: "" };
@@ -102,13 +113,15 @@ export const useTasksStore = defineStore("tasks", () => {
 
   return {
     tasks,
-    employees,
-    filters,
-    filteredTasks,
-    stats,
-    createTask,
-    updateTask,
-    deleteTask,
-    resetFilters,
+  employees,
+  filters,
+  filteredTasks,
+  stats,
+  createTask,
+  updateTask,
+  deleteTask,
+  deleteTasks,       
+  updateTaskPriority, 
+  resetFilters
   };
 });
