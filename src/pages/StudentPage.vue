@@ -1,19 +1,18 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useLocalStorage } from '../composables/useLocalStorage'
+import { useQuasar } from 'quasar'
+import { useStudentsStore } from '../stores/students-store'
 import { PASS_GRADE } from '../constants'
 
 const route = useRoute()
 const router = useRouter()
-
-const students = useLocalStorage('students', [])
+const $q = useQuasar()
+const store = useStudentsStore()
 
 const studentId = computed(() => Number(route.params.id))
 
-const student = computed(() => {
-  return students.value.find(s => s.id === studentId.value) || null
-})
+const student = computed(() => store.getStudentById(studentId.value))
 
 const status = computed(() => {
   if (!student.value) return null
@@ -24,29 +23,32 @@ const statusColor = computed(() => {
   return student.value?.grade >= PASS_GRADE ? 'positive' : 'negative'
 })
 
-// Индекс текущего студента в отсортированном списке
 const currentIndex = computed(() => {
   if (!student.value) return -1
-  return students.value.findIndex(s => s.id === studentId.value)
+  return store.students.findIndex(s => s.id === studentId.value)
 })
 
-// Предыдущий и следующий студенты
 const prevStudent = computed(() => {
   if (currentIndex.value <= 0) return null
-  return students.value[currentIndex.value - 1]
+  return store.students[currentIndex.value - 1]
 })
 
 const nextStudent = computed(() => {
-  if (currentIndex.value === -1 || currentIndex.value >= students.value.length - 1) return null
-  return students.value[currentIndex.value + 1]
+  if (currentIndex.value === -1 || currentIndex.value >= store.students.length - 1) return null
+  return store.students[currentIndex.value + 1]
 })
 
 const redirectTimer = ref(null)
 
 onMounted(() => {
-  // Если студент не найден — редирект через 3 секунды
   if (!student.value) {
     redirectTimer.value = setTimeout(() => {
+      $q.notify({
+        type: 'negative',
+        message: `Студент с ID ${studentId.value} не найден`,
+        icon: 'error',
+        position: 'top'
+      })
       router.push('/students')
     }, 3000)
   }
@@ -74,6 +76,27 @@ function goToNext() {
   }
 }
 
+
+function handleBoostGrade() {
+  if (!student.value) return
+  if (student.value.grade >= 100) {
+    $q.notify({
+      type: 'warning',
+      message: 'Максимальная оценка уже достигнута (100)',
+      icon: 'warning',
+      position: 'top'
+    })
+    return
+  }
+  store.boostGrade(student.value.id)
+  $q.notify({
+    type: 'positive',
+    message: `Оценка повышена на 5: ${student.value.grade - 5} → ${student.value.grade}`,
+    icon: 'trending_up',
+    position: 'top'
+  })
+}
+
 const formatDate = (val) => {
   if (!val) return '—'
   const [y, m, d] = val.split('-')
@@ -89,7 +112,7 @@ const formatDate = (val) => {
       <q-breadcrumbs-el label="Детали" icon="person" />
     </q-breadcrumbs>
 
-    <!-- Студент не найден -->
+
     <q-card v-if="!student" flat bordered class="bg-negative text-white">
       <q-card-section class="text-center">
         <q-icon name="error_outline" size="64px" class="q-mb-md" />
@@ -111,7 +134,7 @@ const formatDate = (val) => {
       </q-card-section>
     </q-card>
 
-    <!-- Детали студента -->
+
     <q-card v-else flat bordered>
       <q-card-section class="bg-primary text-white">
         <div class="row items-center">
@@ -190,6 +213,19 @@ const formatDate = (val) => {
           icon="arrow_back"
           @click="goBack"
         />
+
+        <q-btn
+          flat
+          color="warning"
+          label="Повысить на 5"
+          icon="trending_up"
+          :disable="student.grade >= 100"
+          @click="handleBoostGrade"
+        >
+          <q-tooltip v-if="student.grade >= 100">
+            Максимальная оценка достигнута
+          </q-tooltip>
+        </q-btn>
 
         <q-btn
           flat
