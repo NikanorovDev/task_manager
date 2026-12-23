@@ -2,15 +2,37 @@
   <q-layout view="hHh lpR fFf">
     <q-header elevated class="bg-primary text-white">
       <q-toolbar>
+        <q-btn flat dense round icon="menu" @click="toggleDrawer" />
+
         <q-toolbar-title>
-          <router-link
-            :to="{ name: 'dashboard' }"
-            class="text-white no-underline"
-          >
+          <router-link :to="{ name: 'dashboard' }" class="text-white no-underline">
             Task Tracker
           </router-link>
         </q-toolbar-title>
 
+        <!-- Навигация по страницам -->
+        <div class="q-gutter-sm row items-center">
+          <q-btn
+            flat
+            :to="{ name: 'dashboard' }"
+            label="Обзор"
+            icon="dashboard"
+          />
+          <q-btn
+            flat
+            :to="{ name: 'tasks' }"
+            label="Задачи"
+            icon="task_alt"
+          />
+          <q-btn
+            flat
+            :to="{ name: 'students' }"
+            label="Студенты"
+            icon="school"
+          />
+        </div>
+
+        <!-- Кнопка переключения темы -->
         <q-btn
           flat
           round
@@ -18,7 +40,7 @@
           @click="$q.dark.toggle()"
         >
           <q-tooltip>
-            {{ $q.dark.isActive ? "Светлая тема" : "Тёмная тема" }}
+            {{ $q.dark.isActive ? 'Светлая тема' : 'Тёмная тема' }}
           </q-tooltip>
         </q-btn>
 
@@ -44,14 +66,20 @@
 </template>
 
 <script setup>
-import { useRouter } from "vue-router";
-import { useAuthStore } from "../stores/auth-store";
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useQuasar } from 'quasar'
+import { useAuthStore } from '../stores/auth-store'
 
-const router = useRouter();
-const auth = useAuthStore();
+const router = useRouter()
+const $q = useQuasar()
+const auth = useAuthStore()
+
+const drawerOpen = ref(false)
+const toggleDrawer = () => { drawerOpen.value = !drawerOpen.value }
 
 const logout = () => {
-  auth.logout();
-  router.push({ name: "login" });
-};
+  auth.logout()
+  router.push({ name: 'login' })
+}
 </script>
