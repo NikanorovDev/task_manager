@@ -30,6 +30,7 @@ const routes = [
         name: "task-detail",
         component: () => import("../pages/TaskDetailPage.vue"),
       },
+      { path: 'students', name: 'students', component: () => import('../pages/StudentsPage.vue') } 
     ],
   },
   {
