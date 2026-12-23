@@ -31,7 +31,6 @@ const routes = [
         component: () => import("../pages/TaskDetailPage.vue"),
       },
       { path: 'students', name: 'students', component: () => import('../pages/StudentsPage.vue') },
-      { path: 'students', name: 'students', component: () => import('../pages/StudentsPage.vue') },
       { path: 'students/:id', name: 'student-detail', component: () => import('../pages/StudentPage.vue') },
       { path: 'about', name: 'about', component: () => import('../pages/AboutPage.vue') }
     ],
