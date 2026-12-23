@@ -2,21 +2,13 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
-import { useLocalStorage } from '../composables/useLocalStorage'
+import { useStudentsStore } from '../stores/students-store'
 import { PASS_GRADE } from '../constants'
 import StudentDialog from '../components/StudentDialog.vue'
 
 const router = useRouter()
 const $q = useQuasar()
-
-const students = useLocalStorage('students', [
-  { id: 1, name: 'Алиев Рустам', grade: 80, group: 'ИВТ-101', addedAt: '2026-09-01' },
-  { id: 2, name: 'Сидорова Мария', grade: 90, group: 'ПИ-201', addedAt: '2026-09-02' },
-  { id: 3, name: 'Омаров Тимур', grade: 55, group: 'ИВТ-102', addedAt: '2026-09-03' },
-  { id: 4, name: 'Иванова Ольга', grade: 72, group: 'АС-301', addedAt: '2026-09-05' },
-  { id: 5, name: 'Петров Алексей', grade: 45, group: 'ПИ-202', addedAt: '2026-09-07' },
-  { id: 6, name: 'Кузнецова Анна', grade: 95, group: 'ИВТ-101', addedAt: '2026-09-10' }
-])
+const store = useStudentsStore()
 
 const columns = [
   { name: 'name', label: 'ФИО', field: 'name', align: 'left', sortable: true },
@@ -56,24 +48,8 @@ const selected = ref([])
 // Поиск по имени через computed
 const filteredStudents = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
-  if (!query) return students.value
-  return students.value.filter(s => s.name.toLowerCase().includes(query))
-})
-
-const average = computed(() => {
-  if (students.value.length === 0) return 0
-  const sum = students.value.reduce((acc, s) => acc + s.grade, 0)
-  return Math.round(sum / students.value.length)
-})
-
-const groupStats = computed(() => {
-  const stats = {}
-  students.value.forEach(s => {
-    if (!stats[s.group]) stats[s.group] = { total: 0, passed: 0 }
-    stats[s.group].total++
-    if (s.grade >= PASS_GRADE) stats[s.group].passed++
-  })
-  return stats
+  if (!query) return store.students
+  return store.students.filter(s => s.name.toLowerCase().includes(query))
 })
 
 const dialogOpen = ref(false)
@@ -91,9 +67,7 @@ function openEdit(row) {
 
 function onSave({ name, grade, group }) {
   if (editing.value) {
-    editing.value.name = name
-    editing.value.grade = grade
-    editing.value.group = group
+    store.updateStudent(editing.value.id, { name, grade, group })
     $q.notify({
       type: 'positive',
       message: `Данные студента ${name} сохранены`,
@@ -101,15 +75,7 @@ function onSave({ name, grade, group }) {
       position: 'top'
     })
   } else {
-    const nextId = students.value.reduce((m, s) => Math.max(m, s.id), 0) + 1
-    const today = new Date().toISOString().split('T')[0]
-    students.value.push({
-      id: nextId,
-      name,
-      grade,
-      group,
-      addedAt: today
-    })
+    store.addStudent({ name, grade, group })
     $q.notify({
       type: 'positive',
       message: `Студент ${name} добавлен`,
@@ -127,7 +93,7 @@ function confirmDelete(row) {
     ok: { label: 'Удалить', color: 'negative' },
     persistent: true
   }).onOk(() => {
-    students.value = students.value.filter((s) => s.id !== row.id)
+    store.deleteStudent(row.id)
     selected.value = selected.value.filter((s) => s.id !== row.id)
     $q.notify({
       type: 'info',
@@ -147,7 +113,7 @@ function confirmDeleteSelected() {
     ok: { label: 'Удалить', color: 'negative' },
     persistent: true
   }).onOk(() => {
-    students.value = students.value.filter((s) => !ids.includes(s.id))
+    store.deleteStudents(ids)
     selected.value = []
     $q.notify({
       type: 'info',
@@ -184,7 +150,11 @@ function quickChangeGrade(row) {
       })
       return
     }
-    row.grade = n
+    store.updateStudent(row.id, {
+      name: row.name,
+      grade: n,
+      group: row.group
+    })
     $q.notify({
       type: 'positive',
       message: `Оценка изменена на ${n}`,
@@ -194,7 +164,6 @@ function quickChangeGrade(row) {
   })
 }
 
-// Переход на страницу деталей студента
 function openDetails(row) {
   router.push({ name: 'student-detail', params: { id: row.id } })
 }
@@ -220,18 +189,28 @@ const formatDate = (val) => {
           Студенты
         </div>
         <div class="text-subtitle1 text-grey-7">
-          Всего: {{ students.length }} · Сдали: {{ students.filter(s => s.grade >= PASS_GRADE).length }}
+          Всего: {{ store.studentsCount }} ·
+          Сдали: {{ store.students.filter(s => s.grade >= PASS_GRADE).length }} ·
+          <span class="text-negative">Не сдали: {{ store.failedCount }}</span>
         </div>
       </div>
       <div class="col-auto q-gutter-sm">
         <q-badge color="primary" class="q-pa-sm text-subtitle1">
-          Средний балл: {{ average }}
+          Средний балл: {{ store.averageGrade }}
+        </q-badge>
+        <q-badge
+          v-if="store.bestStudent"
+          color="positive"
+          class="q-pa-sm text-subtitle1"
+        >
+          <q-icon name="emoji_events" class="q-mr-xs" />
+          Лучший: {{ store.bestStudent.name }} ({{ store.bestStudent.grade }})
         </q-badge>
       </div>
     </div>
 
     <div class="row q-gutter-sm q-mb-md">
-      <div v-for="(stats, group) in groupStats" :key="group" class="col-12 col-sm-6 col-md-2">
+      <div v-for="(stats, group) in store.groupStats" :key="group" class="col-12 col-sm-6 col-md-2">
         <q-card flat bordered class="text-center">
           <q-card-section class="q-pa-sm">
             <div class="text-caption text-grey-7">{{ group }}</div>
