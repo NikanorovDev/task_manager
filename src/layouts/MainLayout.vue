@@ -10,7 +10,6 @@
           </router-link>
         </q-toolbar-title>
 
-        <!-- Навигация по страницам -->
         <div class="q-gutter-sm row items-center">
           <q-btn
             flat
@@ -30,9 +29,14 @@
             label="Студенты"
             icon="school"
           />
+          <q-btn
+            flat
+            :to="{ name: 'about' }"
+            label="О проекте"
+            icon="info"
+          />
         </div>
 
-        <!-- Кнопка переключения темы -->
         <q-btn
           flat
           round
