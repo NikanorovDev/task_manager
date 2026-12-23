@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useStudentsStore } from '../stores/students-store'
 import { PASS_GRADE } from '../constants'
+import StudentDialog from '../components/StudentDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -12,7 +13,10 @@ const store = useStudentsStore()
 
 const studentId = computed(() => Number(route.params.id))
 
-const student = computed(() => store.getStudentById(studentId.value))
+const student = ref(null)
+const loading = ref(false)
+const error = ref(null)
+const boosting = ref(false)
 
 const status = computed(() => {
   if (!student.value) return null
@@ -40,8 +44,24 @@ const nextStudent = computed(() => {
 
 const redirectTimer = ref(null)
 
+async function loadStudent() {
+  loading.value = true
+  error.value = null
+  try {
+    student.value = await store.fetchStudentById(studentId.value)
+  } catch (e) {
+    error.value = e.message || 'Не удалось загрузить студента'
+    student.value = null
+  } finally {
+    loading.value = false
+  }
+}
+
 onMounted(() => {
-  if (!student.value) {
+  loadStudent()
+
+  if (!student.value && !error.value) {
+
     redirectTimer.value = setTimeout(() => {
       $q.notify({
         type: 'negative',
@@ -76,8 +96,7 @@ function goToNext() {
   }
 }
 
-
-function handleBoostGrade() {
+async function handleBoostGrade() {
   if (!student.value) return
   if (student.value.grade >= 100) {
     $q.notify({
@@ -88,13 +107,29 @@ function handleBoostGrade() {
     })
     return
   }
-  store.boostGrade(student.value.id)
-  $q.notify({
-    type: 'positive',
-    message: `Оценка повышена на 5: ${student.value.grade - 5} → ${student.value.grade}`,
-    icon: 'trending_up',
-    position: 'top'
-  })
+
+  boosting.value = true
+  try {
+    const oldGrade = student.value.grade
+    await store.boostGrade(student.value.id)
+
+    student.value = store.getStudentById(studentId.value)
+    $q.notify({
+      type: 'positive',
+      message: `Оценка повышена на 5: ${oldGrade} → ${student.value.grade}`,
+      icon: 'trending_up',
+      position: 'top'
+    })
+  } catch (e) {
+    $q.notify({
+      type: 'negative',
+      message: 'Ошибка: ' + (e.message || 'не удалось повысить оценку'),
+      icon: 'error',
+      position: 'top'
+    })
+  } finally {
+    boosting.value = false
+  }
 }
 
 const formatDate = (val) => {
@@ -113,7 +148,23 @@ const formatDate = (val) => {
     </q-breadcrumbs>
 
 
-    <q-card v-if="!student" flat bordered class="bg-negative text-white">
+    <q-inner-loading :showing="loading">
+      <q-spinner-gears size="50px" color="primary" />
+    </q-inner-loading>
+
+
+    <q-banner v-if="error && !loading" class="bg-negative text-white q-mb-md" rounded>
+      <template #avatar>
+        <q-icon name="error" size="24px" />
+      </template>
+      {{ error }}
+      <template #action>
+        <q-btn flat color="white" label="Повторить" icon="refresh" @click="loadStudent" />
+      </template>
+    </q-banner>
+
+
+    <q-card v-if="!student && !loading && !error" flat bordered class="bg-negative text-white">
       <q-card-section class="text-center">
         <q-icon name="error_outline" size="64px" class="q-mb-md" />
         <div class="text-h5">Студент не найден</div>
@@ -135,7 +186,7 @@ const formatDate = (val) => {
     </q-card>
 
 
-    <q-card v-else flat bordered>
+    <q-card v-if="student" flat bordered>
       <q-card-section class="bg-primary text-white">
         <div class="row items-center">
           <div class="col">
@@ -220,6 +271,7 @@ const formatDate = (val) => {
           label="Повысить на 5"
           icon="trending_up"
           :disable="student.grade >= 100"
+          :loading="boosting"
           @click="handleBoostGrade"
         >
           <q-tooltip v-if="student.grade >= 100">

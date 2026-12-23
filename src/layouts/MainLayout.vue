@@ -57,7 +57,16 @@
                 <q-item-section avatar><q-icon name="logout" /></q-item-section>
                 <q-item-section>Выйти</q-item-section>
               </q-item>
+              
             </q-list>
+            <q-item clickable v-ripple :to="{ name: 'books' }">
+  <q-item-section avatar>
+    <q-icon name="menu_book" />
+  </q-item-section>
+  <q-item-section>
+    <q-item-label>Каталог книг</q-item-label>
+  </q-item-section>
+</q-item>
           </q-menu>
         </q-btn>
       </q-toolbar>

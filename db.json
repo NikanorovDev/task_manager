@@ -31,39 +31,14 @@
       "dueDate": "2026-12-25",
       "category": "backend",
       "createdAt": "2026-12-02T12:30:00Z"
-    },
-    {
-      "id": 3,
-      "title": "Дизайн главной страницы",
-      "description": "Согласовать макет с заказчиком.",
-      "assignee": 3,
-      "priority": "low",
-      "status": "done",
-      "dueDate": "2026-12-05",
-      "category": "design",
-      "createdAt": "2026-11-28T09:15:00Z"
-    },
-    {
-      "id": 4,
-      "title": "Критический баг в корзине",
-      "description": "При добавлении товара не обновляется счётчик.",
-      "assignee": 4,
-      "priority": "critical",
-      "status": "open",
-      "dueDate": "2026-12-10",
-      "category": "bug",
-      "createdAt": "2026-12-08T08:00:00Z"
-    },
-    {
-      "id": 5,
-      "title": "Обновить документацию API",
-      "description": "Описать новые эндпоинты задач.",
-      "assignee": 2,
-      "priority": "low",
-      "status": "open",
-      "dueDate": "2026-12-30",
-      "category": "docs",
-      "createdAt": "2026-12-03T14:00:00Z"
     }
+  ],
+  "students": [
+    { "id": 1, "name": "Алиев Рустам", "grade": 80, "group": "ИВТ-101", "addedAt": "2026-09-01" },
+    { "id": 2, "name": "Сидорова Мария", "grade": 90, "group": "ПИ-201", "addedAt": "2026-09-02" },
+    { "id": 3, "name": "Омаров Тимур", "grade": 55, "group": "ИВТ-102", "addedAt": "2026-09-03" },
+    { "id": 4, "name": "Иванова Ольга", "grade": 72, "group": "АС-301", "addedAt": "2026-09-05" },
+    { "id": 5, "name": "Петров Алексей", "grade": 45, "group": "ПИ-202", "addedAt": "2026-09-07" },
+    { "id": 6, "name": "Кузнецова Анна", "grade": 95, "group": "ИВТ-101", "addedAt": "2026-09-10" }
   ]
 }
