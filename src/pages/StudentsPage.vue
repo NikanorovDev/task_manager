@@ -1,12 +1,13 @@
 <script setup>
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useLocalStorage } from '../composables/useLocalStorage'
 import { PASS_GRADE } from '../constants'
 import StudentDialog from '../components/StudentDialog.vue'
 
+const router = useRouter()
 const $q = useQuasar()
-
 
 const students = useLocalStorage('students', [
   { id: 1, name: 'Алиев Рустам', grade: 80, group: 'ИВТ-101', addedAt: '2026-09-01' },
@@ -16,7 +17,6 @@ const students = useLocalStorage('students', [
   { id: 5, name: 'Петров Алексей', grade: 45, group: 'ПИ-202', addedAt: '2026-09-07' },
   { id: 6, name: 'Кузнецова Анна', grade: 95, group: 'ИВТ-101', addedAt: '2026-09-10' }
 ])
-
 
 const columns = [
   { name: 'name', label: 'ФИО', field: 'name', align: 'left', sortable: true },
@@ -43,7 +43,6 @@ const columns = [
   { name: 'actions', label: 'Действия', field: 'actions', align: 'right' }
 ]
 
-
 const pagination = ref({
   sortBy: 'grade',
   descending: true,
@@ -51,16 +50,21 @@ const pagination = ref({
   rowsPerPage: 5
 })
 
-const filter = ref('')
+const searchQuery = ref('')
 const selected = ref([])
 
+// Поиск по имени через computed
+const filteredStudents = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  if (!query) return students.value
+  return students.value.filter(s => s.name.toLowerCase().includes(query))
+})
 
 const average = computed(() => {
   if (students.value.length === 0) return 0
   const sum = students.value.reduce((acc, s) => acc + s.grade, 0)
   return Math.round(sum / students.value.length)
 })
-
 
 const groupStats = computed(() => {
   const stats = {}
@@ -72,7 +76,6 @@ const groupStats = computed(() => {
   return stats
 })
 
-// Диалог
 const dialogOpen = ref(false)
 const editing = ref(null)
 
@@ -116,7 +119,6 @@ function onSave({ name, grade, group }) {
   }
 }
 
-
 function confirmDelete(row) {
   $q.dialog({
     title: 'Удаление студента',
@@ -135,7 +137,6 @@ function confirmDelete(row) {
     })
   })
 }
-
 
 function confirmDeleteSelected() {
   const ids = selected.value.map((s) => s.id)
@@ -156,7 +157,6 @@ function confirmDeleteSelected() {
     })
   })
 }
-
 
 function quickChangeGrade(row) {
   $q.dialog({
@@ -194,6 +194,10 @@ function quickChangeGrade(row) {
   })
 }
 
+// Переход на страницу деталей студента
+function openDetails(row) {
+  router.push({ name: 'student-detail', params: { id: row.id } })
+}
 
 const formatDate = (val) => {
   if (!val) return '—'
@@ -204,12 +208,10 @@ const formatDate = (val) => {
 
 <template>
   <q-page padding>
-
     <q-breadcrumbs class="q-mb-md" active-color="primary">
       <q-breadcrumbs-el label="Главная" :to="{ name: 'dashboard' }" icon="home" />
       <q-breadcrumbs-el label="Студенты" icon="school" />
     </q-breadcrumbs>
-
 
     <div class="row items-center q-mb-md">
       <div class="col">
@@ -228,7 +230,6 @@ const formatDate = (val) => {
       </div>
     </div>
 
-
     <div class="row q-gutter-sm q-mb-md">
       <div v-for="(stats, group) in groupStats" :key="group" class="col-12 col-sm-6 col-md-2">
         <q-card flat bordered class="text-center">
@@ -246,13 +247,11 @@ const formatDate = (val) => {
       </div>
     </div>
 
-
     <q-card flat bordered>
       <q-table
-        :rows="students"
+        :rows="filteredStudents"
         :columns="columns"
         row-key="id"
-        :filter="filter"
         v-model:pagination="pagination"
         :rows-per-page-options="[5, 10, 20, 0]"
         selection="multiple"
@@ -261,7 +260,6 @@ const formatDate = (val) => {
         flat
         :grid="$q.screen.lt.md"
       >
-
         <template #top-right>
           <q-btn
             v-if="selected.length"
@@ -273,11 +271,11 @@ const formatDate = (val) => {
             @click="confirmDeleteSelected"
           />
           <q-input
-            v-model="filter"
+            v-model="searchQuery"
             dense
             outlined
             debounce="300"
-            placeholder="Поиск..."
+            placeholder="Поиск по имени..."
             class="q-mr-sm"
             style="width: 200px"
           >
@@ -287,7 +285,6 @@ const formatDate = (val) => {
           </q-input>
           <q-btn color="primary" icon="person_add" label="Добавить" @click="openAdd" />
         </template>
-
 
         <template #body-cell-name="props">
           <q-td :props="props">
@@ -304,7 +301,6 @@ const formatDate = (val) => {
           </q-td>
         </template>
 
-
         <template #body-cell-grade="props">
           <q-td :props="props">
             <q-badge
@@ -316,7 +312,6 @@ const formatDate = (val) => {
             </q-badge>
           </q-td>
         </template>
-
 
         <template #body-cell-status="props">
           <q-td :props="props">
@@ -332,9 +327,18 @@ const formatDate = (val) => {
           </q-td>
         </template>
 
-
         <template #body-cell-actions="props">
           <q-td :props="props">
+            <q-btn
+              flat
+              round
+              dense
+              color="info"
+              icon="visibility"
+              @click="openDetails(props.row)"
+            >
+              <q-tooltip>Подробнее</q-tooltip>
+            </q-btn>
             <q-btn
               flat
               round
@@ -368,7 +372,6 @@ const formatDate = (val) => {
           </q-td>
         </template>
 
-
         <template #item="props">
           <div class="q-pa-xs col-12">
             <q-card flat bordered class="q-mb-sm">
@@ -391,6 +394,7 @@ const formatDate = (val) => {
                 </div>
               </q-card-section>
               <q-card-actions align="right">
+                <q-btn flat dense color="info" label="Подробнее" @click="openDetails(props.row)" />
                 <q-btn flat dense color="primary" label="Изменить" @click="openEdit(props.row)" />
                 <q-btn flat dense color="warning" label="Оценка" @click="quickChangeGrade(props.row)" />
                 <q-btn flat dense color="negative" label="Удалить" @click="confirmDelete(props.row)" />
@@ -400,7 +404,6 @@ const formatDate = (val) => {
         </template>
       </q-table>
     </q-card>
-
 
     <StudentDialog
       v-model="dialogOpen"
