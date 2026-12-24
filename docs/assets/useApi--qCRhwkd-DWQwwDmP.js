@@ -1,1 +1,0 @@
-import{c as e,s as t}from"./index-BaSidJqy.js";import{b as n}from"./runtime-core.esm-bundler-B8646z0Q.js";function r(){return n(e)}function i(e){return n(t)}export{r as n,i as t};
