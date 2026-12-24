@@ -1,0 +1,1 @@
+import{v as e}from"./runtime-core.esm-bundler-B8646z0Q.js";import{d as t,j as n}from"./vm-LCKvsjya.js";var r=n({name:`QToolbarTitle`,props:{shrink:Boolean},setup(n,{slots:r}){return()=>e(`div`,{class:`q-toolbar__title ellipsis`+(n.shrink?` col-shrink`:``)},t(r.default))}});export{r as t};
