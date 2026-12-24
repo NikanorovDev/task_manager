@@ -1,13 +1,41 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { studentsApi } from '../services/studentsApi'
 import { PASS_GRADE } from '../constants'
 
-export const useStudentsStore = defineStore('students', () => {
+const STORAGE_KEY = 'students'
 
-  const students = ref([])
-  const loading = ref(false)
-  const error = ref(null)
+const INITIAL_STUDENTS = [
+  { id: 1, name: 'Алиев Рустам', grade: 80, group: 'ИВТ-101', addedAt: '2026-09-01', onLeave: false, leaveEndDate: null },
+  { id: 2, name: 'Сидорова Мария', grade: 90, group: 'ПИ-201', addedAt: '2026-09-02', onLeave: false, leaveEndDate: null },
+  { id: 3, name: 'Омаров Тимур', grade: 55, group: 'ИВТ-102', addedAt: '2026-09-03', onLeave: true, leaveEndDate: '2027-06-30' },
+  { id: 4, name: 'Иванова Ольга', grade: 72, group: 'АС-301', addedAt: '2026-09-05', onLeave: false, leaveEndDate: null },
+  { id: 5, name: 'Петров Алексей', grade: 45, group: 'ПИ-202', addedAt: '2026-09-07', onLeave: false, leaveEndDate: null },
+  { id: 6, name: 'Кузнецова Анна', grade: 95, group: 'ИВТ-101', addedAt: '2026-09-10', onLeave: false, leaveEndDate: null }
+]
+
+function loadFromStorage() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved !== null) {
+      return JSON.parse(saved)
+    }
+  } catch (e) {
+    console.warn('Не удалось прочитать students из localStorage', e)
+  }
+  return INITIAL_STUDENTS
+}
+
+export const useStudentsStore = defineStore('students', () => {
+  const students = ref(loadFromStorage())
+
+
+  watch(
+    students,
+    (value) => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+    },
+    { deep: true }
+  )
 
 
   const studentsCount = computed(() => students.value.length)
@@ -18,9 +46,11 @@ export const useStudentsStore = defineStore('students', () => {
     return Math.round(sum / students.value.length)
   })
 
+
   const failedCount = computed(() => {
     return students.value.filter(s => s.grade < PASS_GRADE).length
   })
+
 
   const bestStudent = computed(() => {
     if (students.value.length === 0) return null
@@ -42,105 +72,59 @@ export const useStudentsStore = defineStore('students', () => {
   }
 
 
-
-
-  async function fetchStudents() {
-    loading.value = true
-    error.value = null
-    try {
-      const { data } = await studentsApi.getAll()
-      students.value = data
-    } catch (e) {
-      error.value = e.message || 'Не удалось загрузить студентов'
-      throw e
-    } finally {
-      loading.value = false
-    }
-  }
-
-
-  async function fetchStudentById(id) {
-    loading.value = true
-    error.value = null
-    try {
-      const { data } = await studentsApi.getById(id)
-      return data
-    } catch (e) {
-      error.value = e.message || 'Не удалось загрузить студента'
-      throw e
-    } finally {
-      loading.value = false
-    }
-  }
-
-
-  async function addStudent({ name, grade, group }) {
+  function addStudent({ name, grade, group, onLeave = false, leaveEndDate = null }) {
+    const nextId = students.value.reduce((m, s) => Math.max(m, s.id), 0) + 1
     const today = new Date().toISOString().split('T')[0]
-    const { data } = await studentsApi.create({
+    students.value.push({
+      id: nextId,
       name,
       grade: Number(grade),
       group,
+      onLeave,
+      leaveEndDate,
       addedAt: today
     })
-    students.value.push(data)
-    return data
   }
 
-
-  async function updateStudent(id, { name, grade, group }) {
-    const { data } = await studentsApi.update(id, {
-      name,
-      grade: Number(grade),
-      group
-    })
+  function updateStudent(id, { name, grade, group, onLeave = false, leaveEndDate = null }) {
     const idx = students.value.findIndex(s => s.id === id)
     if (idx !== -1) {
-      students.value[idx] = data
+      students.value[idx] = {
+        ...students.value[idx],
+        name,
+        grade: Number(grade),
+        group,
+        onLeave,
+        leaveEndDate
+      }
     }
-    return data
   }
 
-
-  async function deleteStudent(id) {
-    await studentsApi.remove(id)
+  function deleteStudent(id) {
     students.value = students.value.filter(s => s.id !== id)
   }
 
-
-  async function deleteStudents(ids) {
-    for (const id of ids) {
-      await studentsApi.remove(id)
-    }
+  function deleteStudents(ids) {
     students.value = students.value.filter(s => !ids.includes(s.id))
   }
 
 
-  async function boostGrade(id) {
+  function boostGrade(id) {
     const student = students.value.find(s => s.id === id)
-    if (!student) throw new Error('Студент не найден')
-    if (student.grade >= 100) return student
-
-    const newGrade = Math.min(100, student.grade + 5)
-    const { data } = await studentsApi.update(id, { grade: newGrade })
-    const idx = students.value.findIndex(s => s.id === id)
-    if (idx !== -1) {
-      students.value[idx] = data
-    }
-    return data
+    if (!student) return false
+    if (student.grade >= 100) return false
+    student.grade = Math.min(100, student.grade + 5)
+    return true
   }
 
   return {
     students,
-    loading,
-    error,
     studentsCount,
     averageGrade,
     failedCount,
     bestStudent,
     groupStats,
     getStudentById,
-    fetchStudents,
-    fetchStudentById,
     addStudent,
     updateStudent,
     deleteStudent,

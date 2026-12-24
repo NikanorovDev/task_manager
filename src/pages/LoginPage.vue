@@ -1,5 +1,5 @@
 <template>
-  <div class="login-bg flex flex-center" style="width: 100vw; height: 100vh">
+  <div class="login-bg flex flex-center" style="width: 100vw; height: 100vh;">
     <q-card class="q-pa-md login-card" style="width: 380px; max-width: 90vw">
       <q-card-section class="text-center">
         <q-icon name="lock" size="48px" color="primary" class="q-mb-sm" />
@@ -13,7 +13,8 @@
             v-model="login"
             label="Логин"
             outlined
-            :rules="[(v) => !!v || 'Введите логин']"
+            :rules="[v => !!v || 'Введите логин']"
+            :disable="auth.isLocked"
           >
             <template #prepend><q-icon name="person" /></template>
           </q-input>
@@ -23,7 +24,8 @@
             label="Пароль"
             type="password"
             outlined
-            :rules="[(v) => !!v || 'Введите пароль']"
+            :rules="[v => !!v || 'Введите пароль']"
+            :disable="auth.isLocked"
           >
             <template #prepend><q-icon name="vpn_key" /></template>
           </q-input>
@@ -32,58 +34,91 @@
             {{ error }}
           </q-banner>
 
+          <q-banner v-if="auth.isLocked" class="bg-warning text-black rounded q-mb-sm">
+            <q-icon name="lock" class="q-mr-sm" />
+            Вход заблокирован. Попробуйте через {{ auth.lockSecondsLeft }} сек.
+          </q-banner>
+
           <q-btn
             type="submit"
             label="Войти"
             color="primary"
             class="full-width"
             :loading="loading"
+            :disable="auth.isLocked"
           />
         </q-form>
       </q-card-section>
 
       <q-card-section class="text-caption text-grey-7 text-center">
         Демо: admin / admin
+        <div v-if="auth.failedAttempts > 0" class="text-negative q-mt-xs">
+          Неудачных попыток: {{ auth.failedAttempts }} / 3
+        </div>
       </q-card-section>
     </q-card>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { useRouter, useRoute } from "vue-router";
-import { useAuthStore } from "../stores/auth-store";
+import { ref, watch, onUnmounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '../stores/auth-store'
 
-const router = useRouter();
-const route = useRoute();
-const auth = useAuthStore();
+const router = useRouter()
+const route = useRoute()
+const auth = useAuthStore()
 
-const login = ref("");
-const password = ref("");
-const error = ref("");
-const loading = ref(false);
+const login = ref('')
+const password = ref('')
+const error = ref('')
+const loading = ref(false)
 
-const onSubmit = async () => {
-  loading.value = true;
-  error.value = "";
+let timer = null
 
-  const success = auth.login(login.value, password.value);
+const onSubmit = () => {
+  loading.value = true
+  error.value = ''
 
-  if (success) {
-    const redirect = route.query.redirect || { name: "dashboard" };
-    router.push(redirect);
+  const result = auth.login(login.value, password.value)
+
+  if (result.success) {
+    const redirect = route.query.redirect || { name: 'dashboard' }
+    router.push(redirect)
   } else {
-    error.value = "Неверный логин или пароль";
+    error.value = result.error
   }
-  loading.value = false;
-};
+  loading.value = false
+}
+
+const startTimer = () => {
+  timer = setInterval(() => {
+    if (!auth.isLocked && timer) {
+      clearInterval(timer)
+      timer = null
+    }
+  }, 1000)
+}
+
+if (auth.isLocked) startTimer()
+
+watch(() => auth.isLocked, (locked) => {
+  if (locked && !timer) startTimer()
+  if (!locked && timer) {
+    clearInterval(timer)
+    timer = null
+  }
+})
+
+onUnmounted(() => {
+  if (timer) clearInterval(timer)
+})
 </script>
 
 <style scoped>
 .login-bg {
   background: linear-gradient(135deg, #1e1e2f 0%, #2a2a40 100%);
 }
-
 .login-card {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }

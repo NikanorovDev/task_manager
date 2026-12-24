@@ -11,30 +11,10 @@
         </q-toolbar-title>
 
         <div class="q-gutter-sm row items-center">
-          <q-btn
-            flat
-            :to="{ name: 'dashboard' }"
-            label="Обзор"
-            icon="dashboard"
-          />
-          <q-btn
-            flat
-            :to="{ name: 'tasks' }"
-            label="Задачи"
-            icon="task_alt"
-          />
-          <q-btn
-            flat
-            :to="{ name: 'students' }"
-            label="Студенты"
-            icon="school"
-          />
-          <q-btn
-            flat
-            :to="{ name: 'about' }"
-            label="О проекте"
-            icon="info"
-          />
+          <q-btn flat :to="{ name: 'dashboard' }" label="Обзор" icon="dashboard" />
+          <q-btn flat :to="{ name: 'tasks' }" label="Задачи" icon="task_alt" />
+          <q-btn flat :to="{ name: 'students' }" label="Студенты" icon="school" />
+          <q-btn flat :to="{ name: 'about' }" label="О проекте" icon="info" />
         </div>
 
         <q-btn
@@ -48,25 +28,18 @@
           </q-tooltip>
         </q-btn>
 
-        <q-btn flat round icon="person">
+        <q-btn flat icon="person">
+          <q-icon name="person" class="q-mr-xs" />
+          <span class="q-mr-xs">{{ auth.userName }}</span>
           <q-menu>
             <q-list style="min-width: 180px">
-              <q-item-label header>{{ auth.userName }}</q-item-label>
+              <q-item-label header>Меню</q-item-label>
               <q-separator />
               <q-item clickable v-close-popup @click="logout">
                 <q-item-section avatar><q-icon name="logout" /></q-item-section>
                 <q-item-section>Выйти</q-item-section>
               </q-item>
-              
             </q-list>
-            <q-item clickable v-ripple :to="{ name: 'books' }">
-  <q-item-section avatar>
-    <q-icon name="menu_book" />
-  </q-item-section>
-  <q-item-section>
-    <q-item-label>Каталог книг</q-item-label>
-  </q-item-section>
-</q-item>
           </q-menu>
         </q-btn>
       </q-toolbar>

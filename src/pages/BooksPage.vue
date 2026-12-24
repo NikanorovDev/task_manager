@@ -6,7 +6,7 @@ import BookDialog from '../components/BookDialog.vue'
 
 const $q = useQuasar()
 
-// ===== ДАННЫЕ =====
+
 const books = useLocalStorage('books', [
   { id: 1, title: 'Война и мир', genre: 'Роман', pages: 1225, read: true },
   { id: 2, title: 'Преступление и наказание', genre: 'Роман', pages: 672, read: true },
@@ -15,7 +15,7 @@ const books = useLocalStorage('books', [
   { id: 5, title: 'Краткая история времени', genre: 'Научная литература', pages: 256, read: false }
 ])
 
-// ===== КОЛОНКИ =====
+
 const columns = [
   { name: 'title', label: 'Название', field: 'title', align: 'left', sortable: true },
   { name: 'genre', label: 'Жанр', field: 'genre', align: 'center', sortable: true },
@@ -24,7 +24,7 @@ const columns = [
   { name: 'actions', label: 'Действия', field: 'actions', align: 'right' }
 ]
 
-// ===== ПОИСК И ПАГИНАЦИЯ =====
+
 const filter = ref('')
 const selected = ref([])
 const pagination = ref({
@@ -34,7 +34,7 @@ const pagination = ref({
   rowsPerPage: 5
 })
 
-// ===== СТАТИСТИКА =====
+
 const stats = computed(() => {
   const total = books.value.length
   const read = books.value.filter(b => b.read).length
@@ -43,7 +43,7 @@ const stats = computed(() => {
   return { total, read, unread, totalPages }
 })
 
-// ===== ДИАЛОГ =====
+
 const dialogOpen = ref(false)
 const editing = ref(null)
 
@@ -71,7 +71,7 @@ function onSave({ title, genre, pages, read }) {
   }
 }
 
-// ===== ПЕРЕКЛЮЧЕНИЕ СТАТУСА ЧТЕНИЯ =====
+
 function toggleRead(row) {
   row.read = !row.read
   $q.notify({
@@ -81,7 +81,7 @@ function toggleRead(row) {
   })
 }
 
-// ===== УДАЛЕНИЕ =====
+
 function confirmDelete(row) {
   $q.dialog({
     title: 'Удаление книги',
@@ -114,7 +114,7 @@ function confirmDeleteSelected() {
 
 <template>
   <q-page padding>
-    <!-- Шапка со статистикой -->
+
     <div class="row items-center q-mb-md">
       <div class="text-h5">
         <q-icon name="menu_book" color="secondary" class="q-mr-sm" />
@@ -137,7 +137,7 @@ function confirmDeleteSelected() {
       </div>
     </div>
 
-    <!-- Таблица -->
+
     <q-table
       title="Список книг"
       :rows="books"
@@ -152,7 +152,7 @@ function confirmDeleteSelected() {
       flat
       bordered
     >
-      <!-- Верхняя панель -->
+
       <template #top-right>
         <q-btn
           v-if="selected.length"
@@ -179,7 +179,7 @@ function confirmDeleteSelected() {
         <q-btn color="secondary" icon="add" label="Добавить" @click="openAdd" />
       </template>
 
-      <!-- Слот: Страницы -->
+
       <template #body-cell-pages="props">
         <q-td :props="props">
           <q-badge color="info" class="q-pa-sm">
@@ -189,7 +189,7 @@ function confirmDeleteSelected() {
         </q-td>
       </template>
 
-      <!-- Слот: Прочитана (флажок прямо в таблице) -->
+
       <template #body-cell-read="props">
         <q-td :props="props">
           <q-checkbox
@@ -200,7 +200,7 @@ function confirmDeleteSelected() {
         </q-td>
       </template>
 
-      <!-- Слот: Действия -->
+
       <template #body-cell-actions="props">
         <q-td :props="props">
           <q-btn
@@ -227,7 +227,7 @@ function confirmDeleteSelected() {
       </template>
     </q-table>
 
-    <!-- Диалог добавления/редактирования -->
+
     <BookDialog
       v-model="dialogOpen"
       :book="editing"

@@ -22,6 +22,9 @@ module.exports = configure(function (/* ctx */) {
     devServer: {
       open: true,
       port: 9000,
+       headers: {
+    'Content-Security-Policy': "default-src 'self'; connect-src 'self' ws://localhost:* http://localhost:3001; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;"
+  }
     },
 
     framework: {

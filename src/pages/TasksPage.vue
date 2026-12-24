@@ -288,208 +288,13 @@
       </q-fab>
     </q-page-sticky>
 
-    <q-dialog v-model="dialogOpen" persistent maximized>
-      <q-card>
-        <q-bar class="bg-primary text-white">
-          <q-toolbar-title>
-            <q-icon name="add_task" class="q-mr-sm" />
-            Создание новой задачи
-          </q-toolbar-title>
-          <q-btn flat round dense icon="close" v-close-popup />
-        </q-bar>
-
-        <q-card-section class="q-pa-lg">
-          <q-stepper
-            v-model="step"
-            header-nav
-            ref="stepper"
-            color="primary"
-            animated
-            class="bg-grey-1"
-            style="max-width: 700px; margin: 0 auto"
-          >
-            <q-step
-              :name="1"
-              title="Основное"
-              icon="description"
-              :done="step > 1"
-            >
-              <q-card flat class="q-pa-md">
-                <q-card-section>
-                  <div class="text-h6 q-mb-md">Расскажите о задаче</div>
-
-                  <q-input
-                    v-model="form.title"
-                    label="Название задачи *"
-                    outlined
-                    class="q-mb-md"
-                    :rules="[
-                      (v) =>
-                        (!!v && v.trim().length >= 3) || 'Минимум 3 символа',
-                    ]"
-                  >
-                    <template #prepend><q-icon name="title" /></template>
-                  </q-input>
-
-                  <q-input
-                    v-model="form.description"
-                    label="Описание"
-                    type="textarea"
-                    outlined
-                    rows="4"
-                  >
-                    <template #prepend><q-icon name="notes" /></template>
-                  </q-input>
-                </q-card-section>
-              </q-card>
-
-              <div class="row justify-end q-mt-md">
-                <q-btn
-                  label="Далее"
-                  color="primary"
-                  icon-right="arrow_forward"
-                  @click="step = 2"
-                  :disable="!form.title || form.title.trim().length < 3"
-                />
-              </div>
-            </q-step>
-
-            <q-step :name="2" title="Детали" icon="settings" :done="step > 2">
-              <q-card flat class="q-pa-md">
-                <q-card-section>
-                  <div class="text-h6 q-mb-md">
-                    Назначьте исполнителя и приоритет
-                  </div>
-
-                  <q-select
-                    v-model="form.assignee"
-                    label="Исполнитель *"
-                    outlined
-                    emit-value
-                    map-options
-                    :options="employeeOptions"
-                    class="q-mb-md"
-                    :rules="[(v) => !!v || 'Выберите исполнителя']"
-                  >
-                    <template #prepend><q-icon name="person" /></template>
-                  </q-select>
-
-                  <div class="row q-gutter-md">
-                    <div class="col-12 col-sm-6">
-                      <q-select
-                        v-model="form.priority"
-                        label="Приоритет *"
-                        outlined
-                        emit-value
-                        map-options
-                        :options="priorityOptions"
-                        :rules="[(v) => !!v || 'Выберите приоритет']"
-                      >
-                        <template #prepend><q-icon name="flag" /></template>
-                      </q-select>
-                    </div>
-                    <div class="col-12 col-sm-6">
-                      <q-select
-                        v-model="form.status"
-                        label="Статус *"
-                        outlined
-                        emit-value
-                        map-options
-                        :options="statusOptions"
-                        :rules="[(v) => !!v || 'Выберите статус']"
-                      >
-                        <template #prepend><q-icon name="info" /></template>
-                      </q-select>
-                    </div>
-                  </div>
-                </q-card-section>
-              </q-card>
-
-              <div class="row justify-between q-mt-md">
-                <q-btn
-                  flat
-                  label="Назад"
-                  color="grey-7"
-                  icon="arrow_back"
-                  @click="step = 1"
-                />
-                <q-btn
-                  label="Далее"
-                  color="primary"
-                  icon-right="arrow_forward"
-                  @click="step = 3"
-                  :disable="!form.assignee || !form.priority || !form.status"
-                />
-              </div>
-            </q-step>
-
-            <q-step :name="3" title="Сроки" icon="event" :done="step > 3">
-              <q-card flat class="q-pa-md">
-                <q-card-section>
-                  <div class="text-h6 q-mb-md">Укажите сроки и категорию</div>
-
-                  <q-input
-                    v-model="form.dueDate"
-                    label="Срок выполнения *"
-                    outlined
-                    class="q-mb-md"
-                    :rules="[(v) => !!v || 'Укажите срок']"
-                  >
-                    <template #prepend><q-icon name="event" /></template>
-                    <template #append>
-                      <q-icon name="event" class="cursor-pointer">
-                        <q-popup-proxy
-                          cover
-                          transition-show="scale"
-                          transition-hide="scale"
-                        >
-                          <q-date v-model="form.dueDate" mask="YYYY-MM-DD">
-                            <div class="row items-center justify-end">
-                              <q-btn
-                                v-close-popup
-                                label="Закрыть"
-                                color="primary"
-                                flat
-                              />
-                            </div>
-                          </q-date>
-                        </q-popup-proxy>
-                      </q-icon>
-                    </template>
-                  </q-input>
-
-                  <q-option-group
-                    v-model="form.category"
-                    name="category"
-                    :options="categoryOptions"
-                    label="Категория *"
-                    color="primary"
-                    :rules="[(v) => !!v || 'Выберите категорию']"
-                  />
-                </q-card-section>
-              </q-card>
-
-              <div class="row justify-between q-mt-md">
-                <q-btn
-                  flat
-                  label="Назад"
-                  color="grey-7"
-                  icon="arrow_back"
-                  @click="step = 2"
-                />
-                <q-btn
-                  label="Создать задачу"
-                  color="positive"
-                  icon-right="check"
-                  @click="submit"
-                  :disable="!form.dueDate || !form.category"
-                />
-              </div>
-            </q-step>
-          </q-stepper>
-        </q-card-section>
-      </q-card>
-    </q-dialog>
+   <TaskFormDialog
+  v-model="dialogOpen"
+  :task="editingTask"
+  :saving="saving"
+  :employees="store.employees"
+  @save="onSave"
+/>
   </q-page>
 </template>
 
@@ -498,6 +303,12 @@ import { ref, reactive, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useQuasar } from "quasar";
 import { useTasksStore } from "../stores/tasks-store";
+import TaskFormDialog from '../components/TaskFormDialog.vue'
+
+const formRef = ref(null)
+
+const editingTask = ref(null)
+const saving = ref(false)
 
 const router = useRouter();
 const $q = useQuasar();
@@ -678,16 +489,71 @@ const openDetail = (task) => {
   router.push({ name: "task-detail", params: { id: task.id } });
 };
 
-const submit = () => {
-  store.createTask({ ...form });
-  dialogOpen.value = false;
-  $q.notify({
-    type: "positive",
-    message: "Задача успешно создана!",
-    position: "top",
-    icon: "check_circle",
-  });
-};
+const submit = async () => {
+
+  if (formRef.value) {
+    const valid = await formRef.value.validate()
+    if (!valid) return
+  }
+
+  saving.value = true
+  try {
+    const payload = {
+      title: form.title,
+      description: form.description,
+      assignee: Number(form.assignee),  // ← ВАЖНО: число!
+      priority: form.priority,
+      status: form.status,
+      dueDate: form.dueDate,
+      category: form.category
+    }
+
+    if (editingTask.value) {
+      await store.updateTask(editingTask.value.id, payload)
+      $q.notify({
+        type: 'positive',
+        message: 'Задача обновлена',
+        icon: 'check_circle',
+        position: 'top'
+      })
+    } else {
+      await store.createTask(payload)
+      $q.notify({
+        type: 'positive',
+        message: 'Задача создана',
+        icon: 'add_task',
+        position: 'top'
+      })
+    }
+
+    dialogOpen.value = false
+    resetForm()
+  } catch (e) {
+    $q.notify({
+      type: 'negative',
+      message: 'Не удалось сохранить: ' + (e.message || 'ошибка'),
+      icon: 'error',
+      position: 'top'
+    })
+
+  } finally {
+    saving.value = false
+  }
+}
+
+
+function resetForm() {
+  Object.assign(form, {
+    title: '',
+    description: '',
+    assignee: '',
+    priority: 'medium',
+    status: 'open',
+    dueDate: '',
+    category: ''
+  })
+  editingTask.value = null
+}
 
 const confirmDelete = (task) => {
   $q.dialog({
@@ -707,4 +573,29 @@ const confirmDelete = (task) => {
     });
   });
 };
+
+async function onSave(payload) {
+  saving.value = true
+  try {
+    if (editingTask.value) {
+      await store.updateTask(editingTask.value.id, payload)
+      $q.notify({ type: 'positive', message: 'Задача обновлена', position: 'top' })
+    } else {
+      await store.createTask(payload)
+      $q.notify({ type: 'positive', message: 'Задача создана', position: 'top' })
+    }
+    dialogOpen.value = false
+    editingTask.value = null
+  } catch (e) {
+    $q.notify({
+      type: 'negative',
+      message: 'Не удалось сохранить: ' + (e.message || 'ошибка'),
+      position: 'top'
+    })
+   
+  } finally {
+    saving.value = false
+  }
+}
+
 </script>

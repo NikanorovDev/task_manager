@@ -34,11 +34,11 @@
     }
   ],
   "students": [
-    { "id": 1, "name": "Алиев Рустам", "grade": 80, "group": "ИВТ-101", "addedAt": "2026-09-01" },
-    { "id": 2, "name": "Сидорова Мария", "grade": 90, "group": "ПИ-201", "addedAt": "2026-09-02" },
-    { "id": 3, "name": "Омаров Тимур", "grade": 55, "group": "ИВТ-102", "addedAt": "2026-09-03" },
-    { "id": 4, "name": "Иванова Ольга", "grade": 72, "group": "АС-301", "addedAt": "2026-09-05" },
-    { "id": 5, "name": "Петров Алексей", "grade": 45, "group": "ПИ-202", "addedAt": "2026-09-07" },
-    { "id": 6, "name": "Кузнецова Анна", "grade": 95, "group": "ИВТ-101", "addedAt": "2026-09-10" }
-  ]
+  { "id": 1, "name": "Алиев Рустам", "grade": 80, "group": "ИВТ-101", "addedAt": "2026-09-01", "onLeave": false, "leaveEndDate": null },
+  { "id": 2, "name": "Сидорова Мария", "grade": 90, "group": "ПИ-201", "addedAt": "2026-09-02", "onLeave": false, "leaveEndDate": null },
+  { "id": 3, "name": "Омаров Тимур", "grade": 55, "group": "ИВТ-102", "addedAt": "2026-09-03", "onLeave": true, "leaveEndDate": "2027-06-30" },
+  { "id": 4, "name": "Иванова Ольга", "grade": 72, "group": "АС-301", "addedAt": "2026-09-05", "onLeave": false, "leaveEndDate": null },
+  { "id": 5, "name": "Петров Алексей", "grade": 45, "group": "ПИ-202", "addedAt": "2026-09-07", "onLeave": false, "leaveEndDate": null },
+  { "id": 6, "name": "Кузнецова Анна", "grade": 95, "group": "ИВТ-101", "addedAt": "2026-09-10", "onLeave": false, "leaveEndDate": null }
+]
 }

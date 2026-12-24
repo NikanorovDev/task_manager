@@ -1,45 +1,42 @@
 <script setup>
-import { reactive, watch } from 'vue'
+import { reactive, watch, computed } from 'vue'
 
-// v-model для управления видимостью диалога
 const show = defineModel({ type: Boolean, default: false })
 
-// Пропс: студент для редактирования (null = новый студент)
 const props = defineProps({
-  student: { type: Object, default: null }
+  student: { type: Object, default: null },
+  saving: { type: Boolean, default: false }
 })
 
-// Событие сохранения
 const emit = defineEmits(['save'])
 
-// Форма
 const form = reactive({
   name: '',
   grade: '',
-  group: ''
+  group: '',
+  onLeave: false,
+  leaveEndDate: ''
 })
 
-// Опции групп
 const groupOptions = ['ИВТ-101', 'ИВТ-102', 'ПИ-201', 'ПИ-202', 'АС-301']
 
-// Заполняем форму при открытии диалога
 watch(show, (isOpen) => {
   if (!isOpen) return
-  
   if (props.student) {
-    // Режим редактирования
     form.name = props.student.name
     form.grade = String(props.student.grade)
     form.group = props.student.group
+    form.onLeave = props.student.onLeave || false
+    form.leaveEndDate = props.student.leaveEndDate || ''
   } else {
-    // Режим создания
     form.name = ''
     form.grade = ''
     form.group = groupOptions[0]
+    form.onLeave = false
+    form.leaveEndDate = ''
   }
 })
 
-// Правила валидации
 const nameRules = [
   (val) => (val && val.trim().length >= 2) || 'Минимум 2 символа'
 ]
@@ -52,20 +49,36 @@ const gradeRules = [
   }
 ]
 
-// Отправка формы
+// Зависимое правило: если отпуск включён, дата обязательна и в будущем
+const leaveDateRules = computed(() => [
+  (val) => {
+    if (!form.onLeave) return true
+    return (val && val.length > 0) || 'Укажите дату окончания отпуска'
+  },
+  (val) => {
+    if (!form.onLeave) return true
+    if (!val) return true
+    const endDate = new Date(val)
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    return endDate >= today || 'Дата должна быть в будущем'
+  }
+])
+
 function onSubmit() {
   emit('save', {
     name: form.name.trim(),
     grade: Number(form.grade),
-    group: form.group
+    group: form.group,
+    onLeave: form.onLeave,
+    leaveEndDate: form.onLeave ? form.leaveEndDate : null
   })
-  show.value = false
 }
 </script>
 
 <template>
   <q-dialog v-model="show" persistent>
-    <q-card style="min-width: 380px">
+    <q-card style="min-width: 420px">
       <q-card-section class="bg-primary text-white">
         <div class="text-h6">
           <q-icon name="school" class="q-mr-sm" />
@@ -82,9 +95,7 @@ function onSubmit() {
             autofocus
             :rules="nameRules"
           >
-            <template #prepend>
-              <q-icon name="person" />
-            </template>
+            <template #prepend><q-icon name="person" /></template>
           </q-input>
 
           <q-input
@@ -94,9 +105,7 @@ function onSubmit() {
             outlined
             :rules="gradeRules"
           >
-            <template #prepend>
-              <q-icon name="grade" />
-            </template>
+            <template #prepend><q-icon name="grade" /></template>
           </q-input>
 
           <q-select
@@ -105,15 +114,53 @@ function onSubmit() {
             outlined
             :options="groupOptions"
           >
-            <template #prepend>
-              <q-icon name="groups" />
-            </template>
+            <template #prepend><q-icon name="groups" /></template>
           </q-select>
+
+          <q-toggle
+            v-model="form.onLeave"
+            label="Академический отпуск"
+            color="warning"
+          >
+            <template #prepend><q-icon name="pause_circle" /></template>
+          </q-toggle>
+
+          <q-input
+            v-if="form.onLeave"
+            v-model="form.leaveEndDate"
+            label="Дата окончания отпуска *"
+            outlined
+            :rules="leaveDateRules"
+          >
+            <template #prepend><q-icon name="event" /></template>
+            <template #append>
+              <q-icon name="event" class="cursor-pointer">
+                <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                  <q-date v-model="form.leaveEndDate" mask="YYYY-MM-DD">
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Закрыть" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
+
+          <q-banner v-if="form.onLeave" class="bg-warning text-black rounded">
+            <q-icon name="info" class="q-mr-sm" />
+            Студент в отпуске до {{ form.leaveEndDate || '...' }}
+          </q-banner>
         </q-card-section>
 
         <q-card-actions align="right">
-          <q-btn flat label="Отмена" color="grey-7" v-close-popup />
-          <q-btn color="primary" label="Сохранить" type="submit" icon="save" />
+          <q-btn flat label="Отмена" color="grey-7" v-close-popup :disable="saving" />
+          <q-btn
+            color="primary"
+            label="Сохранить"
+            type="submit"
+            icon="save"
+            :loading="saving"
+          />
         </q-card-actions>
       </q-form>
     </q-card>

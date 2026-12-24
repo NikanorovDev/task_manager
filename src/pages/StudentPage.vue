@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useStudentsStore } from '../stores/students-store'
 import { PASS_GRADE } from '../constants'
-import StudentDialog from '../components/StudentDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -48,7 +47,12 @@ async function loadStudent() {
   loading.value = true
   error.value = null
   try {
-    student.value = await store.fetchStudentById(studentId.value)
+    
+    student.value = store.getStudentById(studentId.value)
+    
+    if (!student.value) {
+      error.value = `Студент с ID ${studentId.value} не найден`
+    }
   } catch (e) {
     error.value = e.message || 'Не удалось загрузить студента'
     student.value = null
@@ -61,7 +65,6 @@ onMounted(() => {
   loadStudent()
 
   if (!student.value && !error.value) {
-
     redirectTimer.value = setTimeout(() => {
       $q.notify({
         type: 'negative',
@@ -112,7 +115,6 @@ async function handleBoostGrade() {
   try {
     const oldGrade = student.value.grade
     await store.boostGrade(student.value.id)
-
     student.value = store.getStudentById(studentId.value)
     $q.notify({
       type: 'positive',
@@ -147,11 +149,9 @@ const formatDate = (val) => {
       <q-breadcrumbs-el label="Детали" icon="person" />
     </q-breadcrumbs>
 
-
     <q-inner-loading :showing="loading">
       <q-spinner-gears size="50px" color="primary" />
     </q-inner-loading>
-
 
     <q-banner v-if="error && !loading" class="bg-negative text-white q-mb-md" rounded>
       <template #avatar>
@@ -162,7 +162,6 @@ const formatDate = (val) => {
         <q-btn flat color="white" label="Повторить" icon="refresh" @click="loadStudent" />
       </template>
     </q-banner>
-
 
     <q-card v-if="!student && !loading && !error" flat bordered class="bg-negative text-white">
       <q-card-section class="text-center">
@@ -184,7 +183,6 @@ const formatDate = (val) => {
         />
       </q-card-section>
     </q-card>
-
 
     <q-card v-if="student" flat bordered>
       <q-card-section class="bg-primary text-white">
